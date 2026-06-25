@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afsha Ishtiyaq — AI/ML Engineer</title>
+<style>
+  :root{
+    --ink:#070A0F;
+    --panel:#0E131B;
+    --panel2:#121925;
+    --line:#1E2733;
+    --cyan:#5EE6D0;
+    --violet:#9B7BFF;
+    --amber:#FFB454;
+    --paper:#F2F4F8;
+    --muted:#7C8898;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --disp: 'Space Grotesk', 'Helvetica Neue', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--disp);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important;} }
+
+  .glow-bg{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(94,230,208,0.10), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(155,123,255,0.10), transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(255,180,84,0.06), transparent 40%);
+  }
+  .grid-bg{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:linear-gradient(#161D27 1px, transparent 1px), linear-gradient(90deg, #161D27 1px, transparent 1px);
+    background-size:48px 48px; opacity:0.35;
+    mask-image: radial-gradient(ellipse 70% 50% at 50% 0%, black 40%, transparent 100%);
+  }
+
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px; position:relative; z-index:1;}
+
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:60;
+    background:rgba(7,10,15,0.75); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex; justify-content:space-between; align-items:center; height:68px;}
+  .logo{font-family:var(--mono); font-size:14px; letter-spacing:0.5px;}
+  .logo b{color:var(--cyan);}
+  .logo span{color:var(--muted);}
+  .navlinks{display:flex; gap:30px; font-family:var(--mono); font-size:13px; color:var(--muted);}
+  .navlinks a{position:relative; padding-bottom:4px;}
+  .navlinks a:hover{color:var(--paper);}
+  .navlinks a::after{content:''; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--cyan); transition:width 0.25s;}
+  .navlinks a:hover::after{width:100%;}
+
+  header.hero{ min-height:100vh; display:flex; flex-direction:column; justify-content:center; position:relative; padding-top:68px; }
+
+  .hero-grid{display:grid; grid-template-columns:1.3fr 0.9fr; gap:60px; align-items:center;}
+  @media (max-width:880px){ .hero-grid{grid-template-columns:1fr;} }
+
+  .photo-frame{
+    position:relative; width:100%; max-width:340px; aspect-ratio:4/5; border-radius:18px;
+    overflow:hidden; border:1px solid var(--line); background:linear-gradient(160deg, var(--panel), var(--panel2));
+    opacity:0; animation:rise 0.9s ease 0.5s forwards; justify-self:center;
+  }
+  .photo-frame img{width:100%; height:100%; object-fit:cover; display:block;}
+  .photo-frame .photo-empty{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px; color:var(--muted); font-family:var(--mono); font-size:12px; text-align:center; padding:24px; cursor:pointer;
+  }
+  .photo-frame .photo-empty svg{width:40px; height:40px; stroke:var(--cyan); fill:none; stroke-width:1.4;}
+  .photo-frame .corner{position:absolute; width:22px; height:22px; border:2px solid var(--cyan); opacity:0.7; z-index:2;}
+  .photo-frame .corner.tl{top:12px; left:12px; border-right:none; border-bottom:none;}
+  .photo-frame .corner.br{bottom:12px; right:12px; border-left:none; border-top:none;}
+  .photo-frame .scan-line{
+    position:absolute; left:0; right:0; height:2px; background:linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity:0.6; animation:scan 3s ease-in-out infinite;
+  }
+  @keyframes scan{ 0%{top:8%;} 50%{top:88%;} 100%{top:8%;} }
+  #photoInput{display:none;}
+
+  .bbox-frame{ position:absolute; border:1.5px solid var(--cyan); opacity:0; border-radius:3px;
+    box-shadow:0 0 24px rgba(94,230,208,0.25); animation:bbox-in 1s ease forwards; }
+  .bbox-frame .tag{ position:absolute; top:-22px; left:-1.5px; font-family:var(--mono); font-size:10px;
+    background:var(--cyan); color:var(--ink); padding:2px 7px; border-radius:2px; font-weight:600;}
+  .bbox-frame.v2{border-color:var(--violet); box-shadow:0 0 24px rgba(155,123,255,0.25);}
+  .bbox-frame.v2 .tag{background:var(--violet);}
+  @keyframes bbox-in{ to{ opacity:1; } }
+  .bbox1{ top:16%; left:5%; width:130px; height:96px; animation-delay:0.5s;}
+  .bbox2{ bottom:12%; right:6%; width:170px; height:74px; animation-delay:1s;}
+
+  .eyebrow{ font-family:var(--mono); font-size:12px; color:var(--cyan); letter-spacing:2.5px; text-transform:uppercase;
+    margin-bottom:20px; opacity:0; animation:rise 0.7s ease 0.1s forwards; display:flex; align-items:center; gap:10px;}
+  .eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:pulse 1.6s ease infinite;}
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  h1.hero-title{ font-size:clamp(40px, 7.5vw, 88px); font-weight:700; line-height:1.03; letter-spacing:-2px;
+    opacity:0; animation:rise 0.8s ease 0.25s forwards; }
+  h1.hero-title .accent{
+    background:linear-gradient(100deg, var(--cyan), var(--violet));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero-sub{ font-family:var(--mono); font-size:15px; color:var(--muted); max-width:580px; margin-top:24px; line-height:1.7;
+    opacity:0; animation:rise 0.8s ease 0.45s forwards; }
+
+  .hero-actions{margin-top:38px; display:flex; gap:16px; flex-wrap:wrap; opacity:0; animation:rise 0.8s ease 0.6s forwards;}
+  .btn{ font-family:var(--mono); font-size:13px; padding:14px 24px; border:1px solid var(--cyan); color:var(--cyan);
+    transition:all 0.25s ease; letter-spacing:0.4px; border-radius:6px; position:relative; overflow:hidden;}
+  .btn::before{content:''; position:absolute; inset:0; background:var(--cyan); transform:translateY(101%); transition:transform 0.25s ease; z-index:-1;}
+  .btn:hover{color:var(--ink);}
+  .btn:hover::before{transform:translateY(0);}
+  .btn.ghost{border-color:var(--line); color:var(--paper);}
+  .btn.ghost::before{background:var(--paper);}
+
+  .stat-strip{ display:flex; gap:52px; margin-top:68px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:26px;
+    opacity:0; animation:rise 0.8s ease 0.8s forwards; }
+  .stat b{font-family:var(--mono); font-size:26px; background:linear-gradient(100deg,var(--cyan),var(--violet));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; display:block;}
+  .stat span{font-family:var(--mono); font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;}
+  @keyframes rise{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+
+  .sec-label{ font-family:var(--mono); font-size:12px; color:var(--amber); letter-spacing:2.5px; text-transform:uppercase;
+    display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .sec-label::before{content:''; width:18px; height:1px; background:var(--amber);}
+  .sec-title{font-size:clamp(28px,4vw,42px); font-weight:700; letter-spacing:-1px; margin-bottom:14px;}
+  .sec-note{font-family:var(--mono); font-size:13px; color:var(--muted); margin-bottom:48px; max-width:600px; line-height:1.6;}
+
+  section{padding:120px 0; position:relative; border-top:1px solid var(--line);}
+
+  .proj-card{
+    display:grid; grid-template-columns:0.95fr 1.05fr; gap:0; margin-bottom:24px;
+    border:1px solid var(--line); background:linear-gradient(155deg, var(--panel), var(--panel2));
+    border-radius:14px; overflow:hidden; transition:border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .proj-card:hover{border-color:var(--cyan); transform:translateY(-3px); box-shadow:0 20px 40px -20px rgba(94,230,208,0.15);}
+  .proj-media{ position:relative; background:#04060A; aspect-ratio:16/10; display:flex; align-items:center; justify-content:center;
+    border-right:1px solid var(--line); overflow:hidden; cursor:pointer; }
+  .proj-media:hover .play-btn{transform:translate(-50%,-50%) scale(1.1);}
+  .proj-media .thumb-fallback{
+    position:absolute; inset:0; background:
+      repeating-linear-gradient(45deg, #0B1118 0 2px, transparent 2px 14px);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .play-btn{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:64px; height:64px; border-radius:50%; background:rgba(94,230,208,0.12);
+    border:1.5px solid var(--cyan); display:flex; align-items:center; justify-content:center;
+    transition:transform 0.25s ease; z-index:2; backdrop-filter:blur(4px);
+  }
+  .play-btn svg{width:20px; height:20px; fill:var(--cyan); margin-left:2px;}
+  .proj-media .demo-label{
+    position:absolute; bottom:14px; left:14px; font-family:var(--mono); font-size:11px; color:var(--cyan);
+    background:rgba(7,10,15,0.7); padding:5px 10px; border-radius:5px; border:1px solid var(--line); z-index:2;
+  }
+  .scan-corner{position:absolute; width:18px; height:18px; border:2px solid var(--cyan); opacity:0.6; z-index:2;}
+  .scan-corner.tl{top:10px; left:10px; border-right:none; border-bottom:none;}
+  .scan-corner.br{bottom:10px; right:10px; border-left:none; border-top:none;}
+
+  .proj-body{padding:34px 36px; display:flex; flex-direction:column;}
+  .proj-index{font-family:var(--mono); font-size:11px; color:var(--violet); margin-bottom:10px; letter-spacing:1px;}
+  .proj-name{font-size:23px; font-weight:700; margin-bottom:10px; letter-spacing:-0.3px;}
+  .proj-desc{font-size:14.5px; color:var(--muted); line-height:1.65; margin-bottom:18px;}
+  .proj-tags{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;}
+  .tag-chip{font-family:var(--mono); font-size:10.5px; color:var(--cyan); border:1px solid var(--line); padding:4px 10px;
+    letter-spacing:0.3px; border-radius:20px;}
+  .proj-links{display:flex; gap:16px; margin-top:auto; margin-bottom:14px;}
+  .proj-links a{font-family:var(--mono); font-size:12.5px; color:var(--paper); border-bottom:1px solid var(--muted);
+    padding-bottom:2px; transition:color 0.2s, border-color 0.2s;}
+  .proj-links a:hover{color:var(--cyan); border-color:var(--cyan);}
+
+  .link-input-row{display:flex; gap:8px;}
+  .link-input{
+    flex:1; background:#04060A; border:1px solid var(--line); color:var(--paper); font-family:var(--mono);
+    font-size:11.5px; padding:9px 11px; border-radius:6px; outline:none;
+  }
+  .link-input:focus{border-color:var(--cyan);}
+  .link-save{
+    font-family:var(--mono); font-size:11px; padding:9px 14px; border-radius:6px; border:1px solid var(--cyan);
+    color:var(--cyan); background:transparent; cursor:pointer; transition:all 0.2s ease;
+  }
+  .link-save:hover{background:var(--cyan); color:var(--ink);}
+  .save-msg{font-family:var(--mono); font-size:10.5px; color:var(--cyan); margin-top:6px; height:14px; opacity:0; transition:opacity 0.3s;}
+  .save-msg.show{opacity:1;}
+
+  @media (max-width:760px){
+    .proj-card{grid-template-columns:1fr;}
+    .proj-media{border-right:none; border-bottom:1px solid var(--line);}
+  }
+
+  .skill-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px;}
+  .skill-pill{font-family:var(--mono); font-size:13px; padding:15px 16px; border:1px solid var(--line); color:var(--paper);
+    transition:all 0.2s ease; border-radius:8px; background:var(--panel);}
+  .skill-pill:hover{border-color:var(--cyan); color:var(--cyan); transform:translateY(-2px);}
+
+  .ach-list{display:flex; flex-direction:column; gap:0;}
+  .ach-row{display:flex; justify-content:space-between; align-items:baseline; padding:24px 0; border-bottom:1px solid var(--line); gap:20px; flex-wrap:wrap;}
+  .ach-row:last-child{border-bottom:none;}
+  .ach-name{font-size:17px; font-weight:600;}
+  .ach-detail{font-family:var(--mono); font-size:12.5px; color:var(--muted); text-align:right;}
+
+  .contact-grid{display:flex; flex-wrap:wrap; gap:18px; margin-top:10px;}
+  .contact-card{flex:1; min-width:220px; border:1px solid var(--line); padding:28px; border-radius:12px; background:var(--panel);
+    transition:border-color 0.25s ease, transform 0.25s ease;}
+  .contact-card:hover{border-color:var(--cyan); transform:translateY(-3px);}
+  .contact-card .label{font-family:var(--mono); font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;}
+  .contact-card .value{font-size:16px; font-weight:600; word-break:break-word;}
+
+  footer{padding:40px 0; text-align:center; font-family:var(--mono); font-size:11.5px; color:var(--muted); border-top:1px solid var(--line);}
+
+  /* ---- modal ---- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(4,6,10,0.88); backdrop-filter:blur(6px); z-index:100;
+    display:none; align-items:center; justify-content:center; padding:24px;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal-box{ width:100%; max-width:840px; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden;}
+  .modal-head{display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--line);}
+  .modal-title{font-family:var(--mono); font-size:13px; color:var(--cyan);}
+  .modal-close{cursor:pointer; font-family:var(--mono); color:var(--muted); font-size:13px; background:none; border:none;}
+  .modal-close:hover{color:var(--paper);}
+  .modal-body{aspect-ratio:16/9; background:#000;}
+  .modal-body iframe, .modal-body video{width:100%; height:100%; border:none; display:block;}
+  .modal-empty{display:flex; align-items:center; justify-content:center; height:100%; color:var(--muted); font-family:var(--mono); font-size:13px; text-align:center; padding:30px;}
+</style>
+</head>
+<body>
+
+<div class="glow-bg"></div>
+<div class="grid-bg"></div>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><b>AFSHA</b><span>.ISHTIYAQ</span></div>
+    <div class="navlinks">
+      <a href="#work">Work</a>
+      <a href="#skills">Skills</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="bbox-frame bbox1"><span class="tag">face: detected</span></div>
+  <div class="bbox-frame v2 bbox2"><span class="tag">object: 0.94</span></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> AI / ML Engineer · Computer Vision · Generative AI</div>
+      <h1 class="hero-title">I build systems<br>that <span class="accent">see</span> &amp; <span class="accent">decide.</span></h1>
+      <p class="hero-sub">Final-year B.Tech CS (AI &amp; ML) student building real-time computer vision, applied ML, and Generative AI systems — from Raspberry Pi deployments to hackathon wins. Currently exploring LLMs, RAG &amp; LangChain.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#work">View Projects ↓</a>
+        <a class="btn ghost" href="#contact">Get in Touch</a>
+      </div>
+      <div class="stat-strip">
+        <div class="stat"><b>SIH</b><span>College-Level Winner</span></div>
+        <div class="stat"><b>95%+</b><span>Model Accuracy</span></div>
+        <div class="stat"><b>480hrs</b><span>PMKVY Certified</span></div>
+        <div class="stat"><b>5+</b><span>Shipped Projects</span></div>
+      </div>
+    </div>
+    <div class="photo-frame" id="photoFrame">
+      <div class="corner tl"></div><div class="corner br"></div>
+      <div class="scan-line"></div>
+      <div class="photo-empty" id="photoEmpty">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        Click to upload your photo
+      </div>
+      <input type="file" id="photoInput" accept="image/*">
+    </div>
+  </div>
+</header>
+
+<section id="work">
+  <div class="wrap">
+    <div class="sec-label">Selected Work</div>
+    <h2 class="sec-title">Projects &amp; Demos</h2>
+    <p class="sec-note">Paste your video link (YouTube, Drive, Loom) in the box below each project — it saves automatically in this browser. Click the thumbnail to play.</p>
+
+    <div id="projects"></div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-label">Toolkit</div>
+    <h2 class="sec-title">Skills &amp; Stack</h2>
+    <div class="skill-grid">
+      <div class="skill-pill">Python</div>
+      <div class="skill-pill">OpenCV</div>
+      <div class="skill-pill">YOLO</div>
+      <div class="skill-pill">Scikit-learn</div>
+      <div class="skill-pill">CNN</div>
+      <div class="skill-pill">RNN</div>
+      <div class="skill-pill">Raspberry Pi</div>
+      <div class="skill-pill">n8n Automation</div>
+      <div class="skill-pill">LangChain</div>
+      <div class="skill-pill">Streamlit</div>
+      <div class="skill-pill">Prompt Engineering</div>
+      <div class="skill-pill">Git / GitHub</div>
+    </div>
+  </div>
+</section>
+
+<section id="achievements">
+  <div class="wrap">
+    <div class="sec-label">Track Record</div>
+    <h2 class="sec-title">Achievements &amp; Certifications</h2>
+    <div class="ach-list">
+      <div class="ach-row"><div class="ach-name">Smart India Hackathon (SIH) — College-Level Winner</div><div class="ach-detail">Internal selection round</div></div>
+      <div class="ach-row"><div class="ach-name">PMKVY Government-Certified AI/ML Program</div><div class="ach-detail">480 hours</div></div>
+      <div class="ach-row"><div class="ach-name">CoGrad AI/ML Certification</div><div class="ach-detail">Applied ML</div></div>
+      <div class="ach-row"><div class="ach-name">HackerRank — Python (5★), Java (4★)</div><div class="ach-detail">Verified badges</div></div>
+      <div class="ach-row"><div class="ach-name">B.Tech CS (AI &amp; ML) — R.D. Engineering College, AKTU</div><div class="ach-detail">CGPA 8.0/10 · Class of 2027</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-label">Let's Connect</div>
+    <h2 class="sec-title">Get in Touch</h2>
+    <div class="contact-grid">
+      <div class="contact-card"><div class="label">Email</div><div class="value">afshaishtiyaq610@gmail.com</div></div>
+      <div class="contact-card"><div class="label">GitHub</div><div class="value">github.com/your-username</div></div>
+      <div class="contact-card"><div class="label">LinkedIn</div><div class="value">linkedin.com/in/your-profile</div></div>
+      <div class="contact-card"><div class="label">Location</div><div class="value">Ghaziabad, Delhi NCR</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 Afsha Ishtiyaq — Built with intent, deployed with purpose.</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">DEMO</div>
+      <button class="modal-close" id="modalClose">✕ CLOSE</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const projects = [
+  {id:'p1', index:'01 / GENERATIVE AI', name:'GenAI Document Q&A Assistant',
+   desc:'LLM-powered assistant built with LangChain that ingests documents and answers natural-language questions using retrieval-augmented generation (RAG) — exploring prompt engineering and context-grounded responses.',
+   tags:['LangChain','Prompt Engineering','RAG','Python'], github:'#'},
+  {id:'p2', index:'02 / EDGE AI', name:'Smart Face Recognition Greeting System',
+   desc:'Real-time face recognition system deployed on Raspberry Pi 5 that identifies known individuals and delivers personalized greetings — built end-to-end from camera capture to inference pipeline.',
+   tags:['Python','OpenCV','Raspberry Pi 5'], github:'#'},
+  {id:'p3', index:'03 / DEEP LEARNING', name:'Emotion Detection AI',
+   desc:'CNN-based facial emotion classifier trained to detect emotional states from live video feed in real time, optimized for low-latency inference.',
+   tags:['Python','CNN','OpenCV'], github:'#'},
+  {id:'p4', index:'04 / OBJECT DETECTION', name:'YOLO-based Object Detection',
+   desc:'Custom-trained YOLO model for multi-class object detection with bounding box visualization, tuned for accuracy and real-time frame rates.',
+   tags:['YOLO','Python','OpenCV'], github:'#'},
+  {id:'p5', index:'05 / COMPUTER VISION', name:'Virtual Keyboard using Computer Vision',
+   desc:'Touchless virtual keyboard that tracks hand/finger movement via webcam to register keystrokes — no physical hardware required.',
+   tags:['Python','OpenCV','CV Tracking'], github:'#'},
+  {id:'p6', index:'06 / RESEARCH', name:'Multimodal Emotion Detection',
+   desc:'Research project combining multiple input modalities to push emotion-recognition accuracy past 95%, exploring fusion techniques across visual and signal-based features.',
+   tags:['Multimodal ML','Python','Research'], github:'#'}
+];
+
+function ytEmbed(url){
+  let id = null;
+  let m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+  if(m) id = m[1];
+  if(id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
+  return null;
+}
+
+function renderProjects(){
+  const container = document.getElementById('projects');
+  container.innerHTML = projects.map(p => {
+    const saved = localStorage.getItem('demo_link_'+p.id) || '';
+    return `
+    <div class="proj-card">
+      <div class="proj-media" data-id="${p.id}">
+        <div class="scan-corner tl"></div><div class="scan-corner br"></div>
+        <div class="thumb-fallback"></div>
+        <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="demo-label">▶ Demo Video — ${p.name}</div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-index">${p.index}</div>
+        <div class="proj-name">${p.name}</div>
+        <p class="proj-desc">${p.desc}</p>
+        <div class="proj-tags">${p.tags.map(t=>`<span class="tag-chip">${t}</span>`).join('')}</div>
+        <div class="proj-links">
+          <a href="${p.github}" target="_blank">GitHub →</a>
+        </div>
+        <div class="link-input-row">
+          <input type="text" class="link-input" id="input_${p.id}" placeholder="Paste YouTube/Drive/Loom demo link..." value="${saved}">
+          <button class="link-save" data-id="${p.id}">Save</button>
+        </div>
+        <div class="save-msg" id="msg_${p.id}">✓ Saved — click thumbnail to play</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('.link-save').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.id;
+      const val = document.getElementById('input_'+id).value.trim();
+      localStorage.setItem('demo_link_'+id, val);
+      const msg = document.getElementById('msg_'+id);
+      msg.classList.add('show');
+      setTimeout(()=>msg.classList.remove('show'), 2200);
+    });
+  });
+
+  document.querySelectorAll('.proj-media').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const id = el.dataset.id;
+      const p = projects.find(x=>x.id===id);
+      const link = localStorage.getItem('demo_link_'+id) || '';
+      openModal(p.name, link);
+    });
+  });
+}
+
+function openModal(title, link){
+  document.getElementById('modalTitle').textContent = title.toUpperCase();
+  const body = document.getElementById('modalBody');
+  if(!link){
+    body.innerHTML = `<div class="modal-empty">No demo link added yet for this project.<br>Paste a video link below the project card, then click Save.</div>`;
+  } else {
+    const yt = ytEmbed(link);
+    if(yt){
+      body.innerHTML = `<iframe src="${yt}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    } else if(/\.(mp4|webm|ogg)(\?|$)/i.test(link)){
+      body.innerHTML = `<video src="${link}" controls autoplay></video>`;
+    } else {
+      body.innerHTML = `<iframe src="${link}" allowfullscreen></iframe>`;
+    }
+  }
+  document.getElementById('modalOverlay').classList.add('active');
+}
+document.getElementById('modalClose').addEventListener('click', ()=>{
+  document.getElementById('modalOverlay').classList.remove('active');
+  document.getElementById('modalBody').innerHTML = '';
+});
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'modalOverlay'){
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.getElementById('modalBody').innerHTML = '';
+  }
+});
+
+renderProjects();
+
+// Photo upload — saved locally in this browser
+const photoFrame = document.getElementById('photoFrame');
+const photoEmpty = document.getElementById('photoEmpty');
+const photoInput = document.getElementById('photoInput');
+
+function loadPhoto(){
+  const saved = localStorage.getItem('profile_photo');
+  if(saved){
+    photoEmpty.style.display = 'none';
+    let img = photoFrame.querySelector('img');
+    if(!img){
+      img = document.createElement('img');
+      photoFrame.insertBefore(img, photoFrame.firstChild);
+    }
+    img.src = saved;
+  }
+}
+photoEmpty.addEventListener('click', ()=> photoInput.click());
+photoInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    localStorage.setItem('profile_photo', ev.target.result);
+    loadPhoto();
+  };
+  reader.readAsDataURL(file);
+});
+loadPhoto();
+</script>
+
+</body>
+</html>
